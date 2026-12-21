@@ -12,7 +12,7 @@ const tiers = [
     price: { monthly: 0, yearly: 0 },
     description: "Get started with basic lessons and practice.",
     features: [
-      { included: true, text: "10 free lessons" },
+      { included: true, text: "All Pitman lessons" },
       { included: true, text: "Basic dictionary search" },
       { included: true, text: "Daily practice" },
       { included: false, text: "AI explanations" },

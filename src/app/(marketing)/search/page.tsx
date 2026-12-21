@@ -1,18 +1,6 @@
-import { generateMetadata } from "@/lib/seo";
-import { SearchPageContent } from "./SearchPageContent";
+import { redirect } from "next/navigation";
 
-export const metadata = generateMetadata({
-  title: "Search",
-  description: "Search lessons, dictionary entries, and blog posts.",
-  path: "/search",
-});
-
+// The old search listed database entries that described the strokes wrongly; the converter replaces it.
 export default function SearchPage() {
-  return (
-    <div className="px-4 py-12">
-      <div className="mx-auto max-w-6xl">
-        <SearchPageContent />
-      </div>
-    </div>
-  );
+  redirect("/dictionary");
 }
