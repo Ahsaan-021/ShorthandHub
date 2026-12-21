@@ -71,9 +71,22 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version,
       rules.add("W: a small semicircle before the stroke")
     }
 
-    // Compound strokes: KW, GW, WH, WL and MP / MB.
+    // Compound strokes: KW, GW, WH, WL, Ler, Rer and MP / MB.
     let absorbed = 0
-    if ((c === "K" || c === "G") && at(i + 1) === "W" && !cons[i + 1].vb.length && version === "new-era") {
+    const finalEr =
+      i + 2 === n && nextC === "R" && !cons[i + 1].vb.some((x) => !x.weak) && cons[i + 1].vb.some((x) => x.sound === "ER") && !strong(tail).length
+    const before = strokes[strokes.length - 1]?.code
+    if (c === "L" && finalEr && ["N", "NG", "F", "V", "RU", "W", "Y", "H"].includes(before ?? "")) {
+      stroke.code = "LD"
+      stroke.heavy = true
+      absorbed = 1
+      rules.add("Ler: a thickened downward L for -er")
+    } else if (c === "R" && finalEr && (strokes.length || startCircle) && version === "new-era") {
+      stroke.code = "RD"
+      stroke.heavy = true
+      absorbed = 1
+      rules.add("Rer: a thickened downward R")
+    } else if ((c === "K" || c === "G") && at(i + 1) === "W" && !cons[i + 1].vb.length && version === "new-era") {
       stroke.startHook = "W"
       stroke.bigHook = true
       absorbed = 1
@@ -106,7 +119,9 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version,
       rules.add("MP / MB: a thickened M")
     }
 
-    if (c === "R") {
+    if (absorbed) {
+      // the stroke and its direction are already settled
+    } else if (c === "R") {
       const vowelBefore = gap.length > 0 && !startCircle
       const down = at(i + 1) === "M" || (i === 0 && vowelBefore) || (i === n - 1 && !tail.length && !gap.some((x) => x.weak))
       stroke.code = down ? "RD" : "RU"

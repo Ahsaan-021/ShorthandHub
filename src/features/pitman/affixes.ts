@@ -28,6 +28,7 @@ export function buildWord(word: string, cons: Consonant[], tail: Vowel[], versio
   let selfCircle = false
   let head: Stroke | null = null
   const notes: string[] = []
+  let detachHead = false
   const opts = { wh: /^wh(?!o)/.test(word) }
 
   if (/^self./.test(word) && startsWith(consonants, ["S", "L", "F"]) && consonants.length > 3) {
@@ -54,11 +55,47 @@ export function buildWord(word: string, cons: Consonant[], tail: Vowel[], versio
     }
   }
 
+  if (/^accom./.test(word) && startsWith(consonants, ["K", "M"]) && consonants.length > 2) {
+    // accom-: a K stroke; it is joined only in accommodate and accomplish.
+    head = apart("K", { disjoin: false, before: consonants[0].vb })
+    consonants = consonants.slice(2)
+    detachHead = !/^accom(mod|plish)/.test(word)
+    notes.push("accom-: a K stroke")
+  } else if (/^for(?![e])[b-df-hj-np-tv-z]/.test(word) && startsWith(consonants, ["F", "R"]) && consonants.length > 2) {
+    head = apart("F", { disjoin: false, startHook: "R", after: [{ sound: "AO", place: 1, mark: "dash", heavy: false, weak: false }] })
+    consonants = consonants.slice(2)
+    notes.push("for-: the hooked FR stroke")
+  } else if (/^fore./.test(word) && startsWith(consonants, ["F", "R"])) {
+    consonants = consonants.map((c, i) => (i === 1 ? { ...c, vb: [{ sound: "AO", place: 2, mark: "dash", heavy: true, weak: false }] } : c))
+    notes.push("fore-: F and R written in full")
+  }
+
   let suffix: Stroke | null = null
   let end = tail
+  const last3 = consonants.slice(-3).map((c) => c.c).join(" ")
+  const last2 = consonants.slice(-2).map((c) => c.c).join(" ")
+  if (/(ward|wart|wort|yard)s?$/.test(word) && /^(W|Y) R (D|T)( Z| S)?$/.test(last3) && consonants.length > 3) {
+    const from = consonants.length - 3
+    end = consonants[from].vb.filter((v) => !v.weak)
+    suffix = apart(consonants[from].c, { disjoin: false, half: true })
+    consonants = consonants.slice(0, from)
+    notes.push("-ward / -yard: a halved W or Y, the R is left out")
+  } else if (/.{2,}ship$/.test(word) && !/(worship|fellowship|apostleship)$/.test(word) && last2 === "SH P" && consonants.length > 2) {
+    const from = consonants.length - 2
+    end = consonants[from].vb.filter((v) => !v.weak)
+    consonants = consonants.slice(0, from)
+    suffix = apart("SH", { disjoin: /(d|t|b)er?ship$|tship$/.test(word) })
+    notes.push("-ship: an SH stroke without vowels")
+  } else if (/.{3,}mental(ly)?$/.test(word) && consonants.map((c) => c.c).join(" ").endsWith("M N T L")) {
+    const from = consonants.length - 4
+    end = consonants[from].vb.filter((v) => !v.weak)
+    consonants = consonants.slice(0, from)
+    suffix = apart("M", { half: true, endHook: "N" })
+    notes.push("-mental / -mentally: a disjoined MNT")
+  }
   for (const [spelling, codes, sign, note] of SUFFIXES) {
     const from = consonants.length - codes.length
-    if (spelling.test(word) && from > 0 && startsWith(consonants.slice(from), codes)) {
+    if (!suffix && spelling.test(word) && from > 0 && startsWith(consonants.slice(from), codes)) {
       end = consonants[from].vb.filter((v) => !v.weak)
       consonants = consonants.slice(0, from)
       suffix = sign()
@@ -104,7 +141,7 @@ export function buildWord(word: string, cons: Consonant[], tail: Vowel[], versio
     notes.push("-lity / -rity: the last stroke is disjoined")
   }
   if (head) {
-    if (head.code === "M" && strokes.length) strokes[0].disjoin = true
+    if ((head.code === "M" || detachHead) && strokes.length) strokes[0].disjoin = true
     strokes.unshift(head)
   }
   if (suffix) strokes.push(suffix)
