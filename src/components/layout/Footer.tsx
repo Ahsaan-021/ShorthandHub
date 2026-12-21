@@ -15,7 +15,15 @@ export function Footer() {
           ))}
         </nav>
         <p className="text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} {APP_NAME}
+          &copy; {new Date().getFullYear()} {APP_NAME}. Developed by{" "}
+          <a
+            href="https://ahsan-yousaf-portfolio.vercel.app/"
+            target="_blank"
+            rel="noopener"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Ahsan Yousaf
+          </a>
         </p>
       </div>
     </footer>
