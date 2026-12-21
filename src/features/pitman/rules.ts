@@ -11,7 +11,7 @@ const isS = (c?: string) => c === "S" || c === "Z"
 const isTD = (c?: string) => c === "T" || c === "D"
 const strong = (list: Vowel[]) => list.filter((x) => !x.weak)
 
-export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version) {
+export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version, opts: { wh?: boolean } = {}) {
   const strokes: Stroke[] = []
   const rules = new Set<string>()
   const n = cons.length
@@ -51,7 +51,60 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
       c = at(i)!
     }
 
+    let semicircle = false
+    const nextC = at(i + 1)
+    const clear = i + 1 < n && !strong(cons[i + 1].vb).length
     const stroke: Stroke = { code: c, heavy: HEAVY.has(c), startCircle, before: [], after: [] }
+
+    // Initial W as a small semicircle before simple K, G, M, R.
+    if (
+      i === 0 && c === "W" && !startCircle && !cons[0].vb.length && !opts.wh && ["K", "G", "M", "R"].includes(nextC ?? "") &&
+      !["R", "L", "W"].includes(at(i + 2) ?? "") && !cons[i + 1].vb.some((x) => x.triphone)
+    ) {
+      semicircle = true
+      i++
+      gap.push(...cons[i].vb)
+      c = at(i)!
+      stroke.code = c
+      stroke.heavy = HEAVY.has(c)
+      stroke.semicircle = true
+      rules.add("W: a small semicircle before the stroke")
+    }
+
+    // Compound strokes: KW, GW, WH, WL and MP / MB.
+    let absorbed = 0
+    if ((c === "K" || c === "G") && at(i + 1) === "W" && !cons[i + 1].vb.length && version === "new-era") {
+      stroke.startHook = "W"
+      stroke.bigHook = true
+      absorbed = 1
+      rules.add(`${c}W: one stroke with a large hook`)
+    } else if (c === "W" && nextC === "L" && cons[i + 1].vb.length && i === 0 && !semicircle) {
+      stroke.code = "LU"
+      stroke.startHook = "W"
+      stroke.bigHook = opts.wh
+      stroke.after.push(...strong(cons[i + 1].vb))
+      absorbed = 1
+      rules.add("WL: upward L with an initial hook")
+    } else if (c === "W" && opts.wh && i === 0) {
+      stroke.bigHook = true
+      rules.add("WH: the Way stroke with a larger hook")
+    } else if (
+      // "timber", "chamber": alone or after a downstroke, MP is doubled to add -er.
+      c === "M" && (nextC === "P" || nextC === "B") && at(i + 2) === "R" && i + 3 === n && !cons[i + 1].vb.length &&
+      !strong(tail).length && cons[i + 2].vb.every((x) => x.weak) &&
+      ["", "P", "B", "T", "D", "CH", "JH", "M"].includes(strokes[strokes.length - 1]?.code ?? "")
+    ) {
+      stroke.code = "M"
+      stroke.heavy = true
+      stroke.double = true
+      absorbed = 2
+      rules.add("MP / MB doubled: adds -er")
+    } else if (c === "M" && (nextC === "P" || nextC === "B") && i + 1 < n && !cons[i + 1].vb.length && !["R", "L"].includes(at(i + 2) ?? "")) {
+      stroke.code = "M"
+      stroke.heavy = true
+      absorbed = 1
+      rules.add("MP / MB: a thickened M")
+    }
 
     if (c === "R") {
       const vowelBefore = gap.length > 0 && !startCircle
@@ -60,12 +113,30 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
       rules.add(down ? "R: the downward (curved) form" : "R: the upward (straight) form")
     } else if (c === "L") {
       const prev = strokes[strokes.length - 1]?.code
-      stroke.code = prev === "N" || prev === "NG" ? "LD" : "LU"
+      const finalL = i === n - 1 && !strong(tail).length
+      const initialBeforeK = i === 0 && cons[0].vb.length > 0 && ["K", "G", "M", "N", "NG"].includes(nextC ?? "") && clear
+      const afterUp = finalL && ["F", "V", "RU", "W", "Y", "H"].includes(prev ?? "")
+      stroke.code = prev === "N" || prev === "NG" || initialBeforeK || afterUp ? "LD" : "LU"
+      if (stroke.code === "LD") rules.add("L: written downward here")
     } else if (c === "HH") {
-      stroke.code = "H"
-      stroke.startCircle = startCircle ?? "H"
+      const tick = i === 0 && !cons[0].vb.length && ["M", "L", "R"].includes(nextC ?? "") && (nextC === "M" || !clear || i + 1 === n - 1)
+      const down = n === 1 || nextC === "K" || nextC === "G"
+      if (tick && !cons[1].vb.some((x) => x.triphone)) {
+        stroke.code = "HTICK"
+        rules.add("H: a tick before M, L or R")
+      } else {
+        stroke.code = down ? "HD" : "H"
+        stroke.startCircle = startCircle ?? "H"
+        rules.add(down ? "H: the downward form" : "H: the upward form")
+      }
+    } else if (c === "SH" || c === "ZH") {
+      const prev = strokes[strokes.length - 1]?.code
+      if (prev && ["D", "F", "V", "S", "Z", "LD"].includes(prev)) {
+        stroke.code = "SHUP"
+        rules.add("SH: written upward after this stroke")
+      }
     }
-    i++
+    i += 1 + absorbed
 
     // Vowels in the gap: 1st and 2nd place go after the previous stroke, 3rd place before this one.
     const prev = strokes[strokes.length - 1]
@@ -77,7 +148,7 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
 
     // Initial R and L hooks: consonant + r/l with no vowel between.
     const hooked = at(i)
-    if (i < n && (hooked === "R" || hooked === "L")) {
+    if (i < n && !stroke.startHook && !absorbed && (hooked === "R" || hooked === "L")) {
       const between = cons[i].vb
       const set = hooked === "R" ? R_HOOK : L_HOOK
       const syllabic = between.length === 1 && between[0].weak && (between[0].sound === "ER" || i === n - 1)
@@ -96,9 +167,11 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
     }
     const isStraight = STRAIGHT.has(c) || stroke.code === "RU"
 
-    if (CURVES.has(c) && !stroke.startHook && i + 1 < n && (isTD(at(i)) || at(i) === "DH") && at(i + 1) === "R") {
+    const ter = isTD(at(i)) || at(i) === "DH" || (stroke.code === "NG" && (at(i) === "K" || at(i) === "G"))
+    if (CURVES.has(c) && !stroke.startHook && !(stroke.code === "LU" && !strokes.length) && i + 1 < n && ter && at(i + 1) === "R") {
       const er = cons[i + 1].vb
-      if (er.length === 1 && er[0].sound === "ER" && er[0].weak && ends(i + 1)) {
+      const vowelNext = i + 2 < n ? strong(cons[i + 2].vb).length : strong(tail).length
+      if (er.length === 1 && er[0].sound === "ER" && er[0].weak && !vowelNext) {
         stroke.double = true
         rules.add("Doubling: a double-length curve adds -ter / -der / -ther")
         absorb()
@@ -176,7 +249,7 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
   }
   if (vowelsBefore(0).length && strokes[0]) rules.add("A vowel before the first consonant is written before the stroke")
   const first = strokes[0]
-  const down = (code: string) => ["P", "B", "T", "D", "CH", "JH", "F", "V", "TH", "DH", "S", "Z", "SH", "ZH", "N", "RD"].includes(code)
+  const down = (code: string) => ["P", "B", "T", "D", "CH", "JH", "F", "V", "TH", "DH", "S", "Z", "SH", "ZH", "N", "RD", "HD"].includes(code)
   const head = first?.before[0]
   if (head?.mark === "I" && !head.triphone && down(first.code) && !first.startHook && !first.startCircle) {
     head.joined = true

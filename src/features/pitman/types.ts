@@ -23,6 +23,14 @@ export interface Stroke {
   half?: boolean
   double?: boolean
   startHook?: Hook
+  /** enlarged initial hook: WH, KW, GW */
+  bigHook?: boolean
+  /** small right semicircle before the stroke, standing for an initial W */
+  semicircle?: boolean
+  /** written apart from the stroke before it (contracted suffixes and prefixes) */
+  disjoin?: boolean
+  /** written through the stroke before it (intersected contractions) */
+  cross?: boolean
   endHook?: Hook
   startCircle?: Circle
   endCircle?: Circle

@@ -30,10 +30,11 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   // curve strokes written the other way round (reversed forms for the R hook)
   FREV: { chord: 45, bend: -1 }, VREV: { chord: 45, bend: -1 }, THREV: { chord: 90, bend: -1 }, DHREV: { chord: 90, bend: -1 },
   SHOULD: { chord: -45, bend: 0 },
+  SHUP: { chord: -65, bend: 1 }, HD: { chord: 128, bend: 0 }, HTICK: { chord: 128, bend: 0 },
   W: { chord: -32, bend: 0 }, Y: { chord: -32, bend: 0 }, H: { chord: -52, bend: 0 },
 }
 
-const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TO: 11, SHOULD: 11 }
+const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TO: 11, SHOULD: 11, HTICK: 10 }
 
 interface Seg {
   p0: P
@@ -135,11 +136,11 @@ function inside(seg: Seg, d: P): P {
   return seg.bend > 0 ? leftOf(d) : rightOf(d)
 }
 
-function hook(cv: Canvas, seg: Seg, atStart: boolean, kind: Hook, width: number) {
+function hook(cv: Canvas, seg: Seg, atStart: boolean, kind: Hook, width: number, scale = 1) {
   const { p, d } = pointAt(seg, atStart ? 0 : 1)
   const right = kind === "R" || kind === "N" || kind === "W"
   const side = seg.bend ? inside(seg, d) : right ? rightOf(d) : leftOf(d)
-  const size = kind === "SHUN" ? 1.6 : kind === "L" ? 1.35 : 1
+  const size = (kind === "SHUN" ? 1.6 : kind === "L" ? 1.35 : 1) * scale
   const into: P = atStart ? d : [-d[0], -d[1]]
   const q = (a: number, b: number) => add(add(p, into, a * size), side, b * size)
   cv.curve(p, q(-3, 0.5), q(-2, 5.5), q(4, 4.5), width)
@@ -192,18 +193,23 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
   }
 }
 
-export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false) {
+export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false, extra: { ingDot?: boolean; selfCircle?: boolean } = {}) {
   const segs: Seg[] = []
   let cursor: P = [0, 0]
   for (const s of strokes) {
-    const seg = makeSeg(s, cursor)
+    let start = s.disjoin ? add(cursor, [8, 4]) : cursor
+    if (s.cross && segs.length) {
+      const probe = makeSeg(s, [0, 0])
+      start = add(pointAt(segs[segs.length - 1], 0.5).p, probe.p1, -0.5)
+    }
+    const seg = makeSeg(s, start)
     segs.push(seg)
     cursor = seg.p1
   }
 
   // The first vowel of the word decides the position of the first up or down stroke.
   const lineY = 0
-  const key = segs.find((s) => Math.abs(dir(s.chord)[1]) > 0.3)
+  const key = segs.find((s, i) => strokes[i].code !== "HTICK" && !strokes[i].cross && Math.abs(dir(s.chord)[1]) > 0.3)
   let shift: number
   if (strokes[0].code === "ITICK") {
     // In a phrase the first word keeps its own position: "I" is first position.
@@ -227,8 +233,8 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false)
     else cv.curve(seg.p0, seg.c1, seg.c2, seg.p1, width)
 
     // On a straight stroke a circle written on the R-hook side already stands for s + consonant + r.
-    if (s.startHook && !(s.startHook === "R" && s.startCircle && !seg.bend)) hook(cv, seg, true, s.startHook, width)
-    if (s.code === "W") hook(cv, seg, true, "W", width)
+    if (s.startHook && !(s.startHook === "R" && s.startCircle && !seg.bend)) hook(cv, seg, true, s.startHook, width, s.bigHook ? 1.7 : 1)
+    if (s.code === "W") hook(cv, seg, true, "W", width, s.bigHook ? 1.7 : 1)
     if (s.code === "Y") hook(cv, seg, true, "L", width)
     if (s.endHook) hook(cv, seg, false, s.endHook, width)
 
@@ -236,7 +242,7 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false)
     const end = pointAt(seg, 1).d
     if (s.startCircle) {
       let side = seg.bend ? inside(seg, start) : s.startHook === "R" ? rightOf(start) : leftOf(start)
-      const prev = segs[i - 1]
+      const prev = s.cross ? undefined : segs[i - 1]
       if (prev && !seg.bend && !prev.bend) {
         // Between two straight strokes the circle goes outside the angle.
         const a = pointAt(prev, 1).d
@@ -249,9 +255,15 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false)
       circleOrLoop(cv, seg, false, s.endCircle, side)
     }
 
+    if (s.semicircle) {
+      const c = add(seg.p0, start, -5)
+      cv.curve(add(c, [0, -3.5]), add(c, [4.7, -3.5]), add(c, [4.7, 3.5]), add(c, [0, 3.5]), 1.2)
+    }
     s.before.forEach((v, k) => vowelMark(cv, seg, v, "before", k))
     s.after.forEach((v, k) => vowelMark(cv, seg, v, "after", k))
   })
   if (comDot) cv.circle(add(segs[0].p0, [-6, -1]), 1.1, true)
+  if (extra.ingDot) cv.circle(add(segs[segs.length - 1].p1, [6, 2]), 1.2, true)
+  if (extra.selfCircle) cv.circle(add(segs[0].p0, [-9, 4]), 3.1)
   return cv.result(lineY)
 }

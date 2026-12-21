@@ -1,9 +1,9 @@
 import { dictionary } from "cmu-pronouncing-dictionary"
 import { drawStrokes } from "./draw"
-import { buildStrokes } from "./rules"
 import { phraseAt } from "./phrases"
 import { drawShortForm } from "./short-forms"
 import { guessSounds, parseSounds } from "./sounds"
+import { buildWord } from "./affixes"
 import type { Outline, Stroke, Version } from "./types"
 
 export type { Outline, Version } from "./types"
@@ -19,6 +19,8 @@ function label(s: Stroke): string {
     names[s.code] ?? s.code,
     s.startHook ? `+${s.startHook}` : "",
     s.double ? " (double)" : "",
+    s.disjoin ? " (disjoined)" : "",
+    s.semicircle ? " +W semicircle" : "",
     s.half ? " (half)" : "",
     s.endHook ? ` +${s.endHook} hook` : "",
     s.endCircle ? ` +${s.endCircle}○` : "",
@@ -37,13 +39,14 @@ export function outlineFor(word: string, version: Version): Outline {
   const known = Object.hasOwn(lexicon, clean) ? lexicon[clean] : undefined
   const phones = known ? known.split(" ") : guessSounds(clean)
   const parsed = parseSounds(clean, phones)
-  const { tail } = parsed
-  let { consonants } = parsed
+  let { consonants, tail } = parsed
   // Initial com- / con- before another consonant is a light dot, not strokes.
   const prefix =
     /^co[mn][b-df-hj-np-tv-z]/.test(clean) && consonants.length > 2 && consonants[0].c === "K" && /^(M|N|NG)$/.test(consonants[1].c)
   if (prefix) consonants = consonants.slice(2)
-  const { strokes, rules } = buildStrokes(consonants, tail, version)
+  const built = buildWord(clean, consonants, tail, version)
+  const { strokes, rules, ingDot, selfCircle } = built
+  tail = built.tail
   if (prefix) rules.unshift("com- / con-: a light dot before the first stroke")
   if (!strokes.length) return { ...empty, source: "unsupported", sounds: phones.join(" ") }
 
@@ -52,7 +55,7 @@ export function outlineFor(word: string, version: Version): Outline {
 
   return {
     ...empty,
-    ...drawStrokes(strokes, place, prefix),
+    ...drawStrokes(strokes, place, prefix, { ingDot, selfCircle }),
     source: known ? "rules" : "guess",
     sounds: phones.join(" "),
     strokes: strokes.map(label),
