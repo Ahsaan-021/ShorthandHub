@@ -71,6 +71,10 @@ function pointAt(s: Seg, t: number): { p: P; d: P } {
 
 const n1 = (x: number) => Math.round(x * 10) / 10
 
+/** pen widths: the difference must stay clear on a phone and in the downloaded page */
+const LIGHT = 1.15
+const HEAVY = 4.2
+
 export class Canvas {
   parts: string[] = []
   private xs: number[] = []
@@ -97,7 +101,7 @@ export class Canvas {
     for (let i = 0; i <= 24; i++) {
       const t = i / 24
       const { p, d } = pointAt(s, t)
-      const half = (1.4 + (width + 0.8 - 1.4) * Math.sin(Math.PI * t) ** 0.8) / 2
+      const half = (LIGHT + (width + 0.4 - LIGHT) * Math.sin(Math.PI * t) ** 0.6) / 2
       const l = add(p, leftOf(d), half)
       const r = add(p, rightOf(d), half)
       a.push(`${n1(l[0])},${n1(l[1])}`)
@@ -178,8 +182,8 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
     const k = vowel.mark === "dot" ? -4.7 : 4.7
     return cv.curve(add(c, [-k / 2, -3.5]), add(c, [k, -3.5]), add(c, [k, 3.5]), add(c, [-k / 2, 3.5]), 1.1)
   }
-  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2 : 1.1, true)
-  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 2.8 : 1.1)
+  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2.7 : 1.15, true)
+  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 4.2 : LIGHT)
   // Diphthong signs keep the same orientation on every stroke.
   const shapes: Record<string, P[]> = {
     I: [[-3, -3], [0, 3], [3, -3]],
@@ -236,15 +240,16 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false,
   const cv = new Canvas()
   strokes.forEach((s, i) => {
     const seg = segs[i]
-    const width = s.heavy ? 3.6 : 1.4
+    const width = s.heavy ? HEAVY : LIGHT
+    const hookWidth = Math.min(width, 1.6) // a hook stays open only if written lightly
     if (s.heavy && seg.bend) cv.swell(seg, width)
     else cv.curve(seg.p0, seg.c1, seg.c2, seg.p1, width)
 
     // On a straight stroke a circle written on the R-hook side already stands for s + consonant + r.
-    if (s.startHook && !(s.startHook === "R" && s.startCircle && !seg.bend)) hook(cv, seg, true, s.startHook, width, s.bigHook ? 1.7 : 1)
-    if (s.code === "W") hook(cv, seg, true, "W", width, s.bigHook ? 1.7 : 1)
-    if (s.code === "Y") hook(cv, seg, true, "L", width)
-    if (s.endHook) hook(cv, seg, false, s.endHook, width)
+    if (s.startHook && !(s.startHook === "R" && s.startCircle && !seg.bend)) hook(cv, seg, true, s.startHook, hookWidth, s.bigHook ? 1.7 : 1)
+    if (s.code === "W") hook(cv, seg, true, "W", hookWidth, s.bigHook ? 1.7 : 1)
+    if (s.code === "Y") hook(cv, seg, true, "L", hookWidth)
+    if (s.endHook) hook(cv, seg, false, s.endHook, hookWidth)
 
     const start = pointAt(seg, 0).d
     const end = pointAt(seg, 1).d
