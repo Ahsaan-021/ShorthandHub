@@ -29,7 +29,7 @@ export function outlineFor(word: string, version: Version): Outline {
   const clean = word.toLowerCase()
   const empty = { word, sounds: "", strokes: [], rules: [], svg: "", width: 0, height: 0 }
 
-  const short = drawShortForm(clean)
+  const short = drawShortForm(clean, version)
   if (short) {
     return { ...empty, ...short, source: "short-form", rules: ["Short form: a fixed outline that is learned by heart"] }
   }
