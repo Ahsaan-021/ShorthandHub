@@ -14,6 +14,7 @@ const EXAMPLES = ["The nation is in the station.", "I am in the office, you may 
 
 const SOURCE: Record<Outline["source"], { text: string; style: string }> = {
   "short-form": { text: "Short form", style: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
+  punctuation: { text: "Punctuation", style: "bg-muted text-muted-foreground" },
   rules: { text: "Built by rules", style: "bg-blue-500/10 text-blue-700 dark:text-blue-400" },
   guess: { text: "Sound guessed, please check", style: "bg-amber-500/15 text-amber-800 dark:text-amber-400" },
   unsupported: { text: "No outline yet", style: "bg-muted text-muted-foreground" },

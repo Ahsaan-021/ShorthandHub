@@ -203,6 +203,15 @@ export const SHORT_FORMS = [...Object.keys(FORMS), ...Object.keys(STROKE_FORMS),
 /** Contractions: long words written as a shortened run of joined strokes. */
 const CONTRACTIONS: Record<string, [Stroke[], Place]> = {
   // Optional contractions the source list recommends first.
+  extraordinarily: [[st("K", { endCircle: "S" }), st("T"), st("RD", { half: true, heavy: true }), st("LU")], 2],
+  percent: [[st("P")], 2],
+  worthwhile: [[st("RU", { startHook: "W" }), st("LU", { startHook: "W", bigHook: true })], 2],
+  "great britain": [[st("G", { startHook: "R" }), st("B", { startHook: "R" })], 3],
+  "new york": [[st("N"), st("RU", { startHook: "W" })], 2],
+  "new york city": [[st("N"), st("RU", { startHook: "W" }), st("T", { startCircle: "S" })], 2],
+  "united kingdom": [[st("N"), st("T", { half: true }), st("K")], 2],
+  "united states": [[st("N", { endCircle: "SES" })], 2],
+  "united states of america": [[st("N", { endCircle: "SES" }), st("K")], 2],
   electronic: [[st("LD"), st("K", { endHook: "N" })], 2],
   youngest: [[st("NG", { heavy: true, endCircle: "ST" })], 3],
   businessman: [[st("B", { endCircle: "S" }), st("M", { endHook: "N" })], 3],

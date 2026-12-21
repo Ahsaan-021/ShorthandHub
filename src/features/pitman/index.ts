@@ -67,19 +67,23 @@ export function outlineFor(word: string, version: Version): Outline {
   }
 }
 
-function stopOutline(): Outline {
+// Punctuation: the small joined cross is the full stop; ? and ! carry their own sign above it.
+function punctuationOutline(mark: "." | "?" | "!"): Outline {
   const cv = new Canvas()
-  cv.line([0, -9], [8, -1], 1.4)
-  cv.line([8, -9], [0, -1], 1.4)
-  return {
-    word: ".",
-    sounds: "",
-    source: "short-form",
-    strokes: [],
-    rules: ["Full stop: a small cross"],
-    ...cv.result(0),
+  cv.line([-3.6, -8], [1.6, -3], 1.3)
+  cv.curve([1.6, -3], [5.5, 0.8], [-5.5, 0.8], [-1.6, -3], 1.3)
+  cv.line([-1.6, -3], [3.6, -8], 1.3)
+  if (mark === "?") {
+    cv.curve([-3, -23], [-1, -28], [6, -26], [4, -21], 1.3)
+    cv.curve([4, -21], [3, -18], [-1, -16], [0, -12], 1.3)
   }
+  if (mark === "!") cv.line([0, -26], [0, -12], 1.3)
+  const name = { ".": "Full stop: a small joined cross", "?": "Question mark: written above the small cross", "!": "Exclamation mark: an upright stroke above the small cross" }
+  return { word: mark, sounds: "", source: "punctuation", strokes: [], rules: [name[mark]], ...cv.result(0) }
 }
+
+/** Names written as one contraction (New Era), longest first. */
+const NAMES = ["united states of america", "united states", "united kingdom", "great britain", "new york city", "new york"].map((n) => n.split(" "))
 
 export function convert(text: string, version: Version, phrasing = true) {
   const source = text.replace(/[’‘]/g, "'")
@@ -89,15 +93,22 @@ export function convert(text: string, version: Version, phrasing = true) {
   const joinable = matches.map((m, i) => i > 0 && /^[ \t]+$/.test(source.slice(matches[i - 1].index + words[i - 1].length, m.index)))
   const outlines: Outline[] = []
   let i = 0
-  // A full stop is written as a small cross.
-  const fullStop = (last: number) => {
-    if (/^\s*\.(?!\d)/.test(source.slice(matches[last].index + words[last].length))) outlines.push(stopOutline())
+  const punctuate = (last: number) => {
+    const mark = /^\s*(\.(?!\d)|[?!])/.exec(source.slice(matches[last].index + words[last].length))?.[1]
+    if (mark) outlines.push(punctuationOutline(mark as "." | "?" | "!"))
   }
   while (i < words.length && outlines.length < MAX_WORDS) {
-    const phrase = phrasing ? phraseAt(words, i, joinable) : null
-    outlines.push(phrase ? phrase.outline : outlineFor(words[i], version))
-    i += phrase ? phrase.length : 1
-    fullStop(i - 1)
+    const name = version === "new-era" && NAMES.find((n) => n.every((w, k) => words[i + k]?.toLowerCase() === w && (k === 0 || joinable[i + k])))
+    if (name) {
+      const spoken = words.slice(i, i + name.length).join(" ")
+      outlines.push({ ...outlineFor(name.join(" "), version), word: spoken, phrase: true })
+      i += name.length
+    } else {
+      const phrase = phrasing ? phraseAt(words, i, joinable) : null
+      outlines.push(phrase ? phrase.outline : outlineFor(words[i], version))
+      i += phrase ? phrase.length : 1
+    }
+    punctuate(i - 1)
   }
   return { outlines, truncated: i < words.length }
 }

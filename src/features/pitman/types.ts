@@ -51,7 +51,7 @@ export interface Outline {
   phrase?: boolean
   sounds: string
   /** "short-form": fixed form. "rules": built from dictionary sounds. "guess": sounds guessed from spelling. */
-  source: "short-form" | "rules" | "guess" | "unsupported"
+  source: "short-form" | "punctuation" | "rules" | "guess" | "unsupported"
   strokes: string[]
   rules: string[]
   svg: string
