@@ -1,0 +1,179 @@
+import type { Consonant } from "./sounds"
+import type { Stroke, Version, Vowel } from "./types"
+
+const HEAVY = new Set(["B", "D", "JH", "G", "V", "DH", "Z", "ZH", "NG"])
+const STRAIGHT = new Set(["P", "B", "T", "D", "CH", "JH", "K", "G"])
+const CURVES = new Set(["F", "V", "TH", "DH", "S", "Z", "M", "N", "NG", "L"])
+const R_HOOK = new Set([...STRAIGHT, "F", "V", "TH", "DH", "SH", "ZH", "M", "N"])
+const L_HOOK = new Set([...STRAIGHT, "F", "V", "SH"])
+
+const isS = (c?: string) => c === "S" || c === "Z"
+const isTD = (c?: string) => c === "T" || c === "D"
+const strong = (list: Vowel[]) => list.filter((x) => !x.weak)
+
+export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version) {
+  const strokes: Stroke[] = []
+  const rules = new Set<string>()
+  const n = cons.length
+  const at = (i: number) => cons[i]?.c
+  const vowelsBefore = (i: number) => (i < n ? cons[i].vb : tail)
+  const syllables = cons.reduce((sum, x) => sum + x.vb.length, tail.length)
+  /** true when nothing is sounded after consonant i except an optional final S */
+  const ends = (i: number) =>
+    (i === n - 1 && !tail.length) || (i === n - 2 && isS(at(n - 1)) && !strong(cons[n - 1].vb).length && !tail.length)
+
+  let gap: Vowel[] = []
+  let i = 0
+
+  while (i < n) {
+    let c = at(i)!
+    let startCircle: Stroke["startCircle"]
+    gap.push(...cons[i].vb)
+
+    // Initial or medial circle / loop: the S is written on the following stroke.
+    if (isS(c) && i < n - 1 && !(i === 0 && (cons[0].vb.length || c === "Z"))) {
+      const next = at(i + 1)!
+      const joined = !strong(cons[i + 1].vb).length && !cons[i + 1].vb.length
+      if (i === 0 && next === "W" && joined && i + 2 < n) {
+        startCircle = "SW"
+        i += 2
+        rules.add("SW: a large circle at the start")
+      } else if (i === 0 && next === "T" && joined && i + 2 < n && !isS(at(i + 2)) && at(i + 2) !== "R") {
+        startCircle = "ST"
+        i += 2
+        rules.add("ST: a small loop")
+      } else {
+        startCircle = "S"
+        i += 1
+        rules.add("S/Z: a small circle")
+      }
+      gap.push(...cons[i].vb)
+      c = at(i)!
+    }
+
+    const stroke: Stroke = { code: c, heavy: HEAVY.has(c), startCircle, before: [], after: [] }
+
+    if (c === "R") {
+      const vowelBefore = gap.length > 0 && !startCircle
+      const down = at(i + 1) === "M" || (i === 0 && vowelBefore) || (i === n - 1 && !tail.length && !gap.some((x) => x.weak))
+      stroke.code = down ? "RD" : "RU"
+      rules.add(down ? "R: the downward (curved) form" : "R: the upward (straight) form")
+    } else if (c === "L") {
+      const prev = strokes[strokes.length - 1]?.code
+      stroke.code = prev === "N" || prev === "NG" ? "LD" : "LU"
+    } else if (c === "HH") {
+      stroke.code = "H"
+      stroke.startCircle = startCircle ?? "H"
+    }
+    i++
+
+    // Vowels in the gap: 1st and 2nd place go after the previous stroke, 3rd place before this one.
+    const prev = strokes[strokes.length - 1]
+    for (const vowel of gap) {
+      if (prev && vowel.place < 3) prev.after.push(vowel)
+      else stroke.before.push(vowel)
+    }
+    gap = []
+
+    // Initial R and L hooks: consonant + r/l with no vowel between.
+    const hooked = at(i)
+    if (i < n && (hooked === "R" || hooked === "L")) {
+      const between = cons[i].vb
+      const set = hooked === "R" ? R_HOOK : L_HOOK
+      const syllabic = between.length === 1 && between[0].weak && (between[0].sound === "ER" || i === n - 1)
+      // A final ER needs no vowel after it; DH/T/D + ER may instead double the previous curve.
+      if (set.has(c) && (!between.length || syllabic)) {
+        stroke.startHook = hooked
+        rules.add(`${hooked} hook: ${c}${hooked} written as one hooked stroke`)
+        i++
+      }
+    }
+
+    // Endings: consume the consonants that are shown by changing this stroke.
+    const absorb = () => {
+      stroke.after.push(...strong(cons[i].vb))
+      i++
+    }
+    const isStraight = STRAIGHT.has(c) || stroke.code === "RU"
+
+    if (CURVES.has(c) && !stroke.startHook && i + 1 < n && (isTD(at(i)) || at(i) === "DH") && at(i + 1) === "R") {
+      const er = cons[i + 1].vb
+      if (er.length === 1 && er[0].sound === "ER" && er[0].weak && ends(i + 1)) {
+        stroke.double = true
+        rules.add("Doubling: a double-length curve adds -ter / -der / -ther")
+        absorb()
+        i++
+      }
+    }
+
+    if (i + 1 < n && (at(i) === "SH" || at(i) === "ZH") && at(i + 1) === "N" && cons[i + 1].vb.every((x) => x.weak) && ends(i + 1)) {
+      stroke.endHook = "SHUN"
+      rules.add("SHUN hook: a large final hook for -tion / -sion")
+      absorb()
+      i++
+    }
+
+    if (!stroke.endHook && at(i) === "N" && (ends(i) || (isTD(at(i + 1)) && ends(i + 1)))) {
+      stroke.endHook = "N"
+      rules.add("N hook: a small final hook")
+      absorb()
+    } else if (!stroke.endHook && isStraight && (at(i) === "F" || at(i) === "V") && ends(i)) {
+      stroke.endHook = "F"
+      rules.add("F/V hook on a straight stroke")
+      absorb()
+    }
+
+    // Halving for a following T or D.
+    if (isTD(at(i)) && ends(i) && !stroke.double && stroke.endHook !== "SHUN" && c !== "S" && c !== "Z") {
+      const d = at(i) === "D"
+      const loneUpR = stroke.code === "RU" && !strokes.length && !stroke.startHook && !stroke.startCircle
+      // New Era: in a one-syllable word an unhooked light stroke halves for T only, a heavy one for D only.
+      const thickens = d && ["M", "N", "L", "R"].includes(c)
+      const allowed =
+        version === "2000" || syllables > 1 || !!stroke.startHook || !!stroke.endHook || thickens || stroke.heavy === d
+      if (!loneUpR && allowed) {
+        stroke.half = true
+        if (thickens && (c === "M" || c === "N")) stroke.heavy = true
+        rules.add("Halving: a half-length stroke adds T or D")
+        absorb()
+      }
+    }
+
+    // Final circles and loops.
+    if (isS(at(i))) {
+      const between = cons[i].vb
+      if (at(i + 1) === "T" && !cons[i + 1].vb.length && i + 1 === n - 1 && !tail.length) {
+        stroke.endCircle = "ST"
+        rules.add("ST: a small final loop")
+        absorb()
+        i++
+      } else if (at(i + 1) === "T" && at(i + 2) === "R" && !cons[i + 1].vb.length && cons[i + 2].vb[0]?.sound === "ER" && i + 2 === n - 1 && !tail.length) {
+        stroke.endCircle = "STR"
+        rules.add("STR: a large final loop")
+        absorb()
+        i += 2
+      } else if (isS(at(i + 1)) && i + 1 === n - 1 && !tail.length) {
+        stroke.endCircle = "SES"
+        rules.add("SES: a large circle")
+        absorb()
+        i++
+      } else if (ends(i) || (i < n - 1 && !stroke.endHook && !between.some((x) => x.weak && x.sound === "ER"))) {
+        stroke.endCircle = "S"
+        rules.add("S/Z: a small circle")
+        absorb()
+      }
+    }
+
+    strokes.push(stroke)
+    // Anything spoken before the next consonant is placed when that stroke is built.
+  }
+
+  const last = strokes[strokes.length - 1]
+  if (last) last.after.push(...tail.filter((x) => !x.weak))
+  for (const s of strokes) {
+    s.before = strong(s.before)
+    s.after = strong(s.after)
+  }
+  if (vowelsBefore(0).length && strokes[0]) rules.add("A vowel before the first consonant is written before the stroke")
+  return { strokes, rules: [...rules] }
+}

@@ -88,11 +88,11 @@ export function Footer() {
             <p className="mb-3 text-sm text-muted-foreground">
               Get tips and updates delivered to your inbox.
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="flex h-9 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+                className="flex h-9 min-w-40 flex-1 rounded-lg border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
               />
               <Button size="sm">
                 <Mail className="size-4" />

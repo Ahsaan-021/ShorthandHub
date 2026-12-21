@@ -1,21 +1,17 @@
 import { generateMetadata } from "@/lib/seo";
-import { searchDictionary } from "@/features/dictionary/actions";
-import { DictionaryPageContent } from "./DictionaryPageContent";
-export const dynamic = "force-dynamic";
+import { PitmanStudio } from "./PitmanStudio";
 
 export const metadata = generateMetadata({
-  title: "Shorthand Dictionary - Instant Stroke Generator",
-  description: "Type any word to see its Pitman shorthand stroke outline, pronunciation, and rule explanation. Automatic outline generation for any English word.",
+  title: "English to Pitman Shorthand Converter",
+  description: "Type English and see Pitman New Era or Pitman 2000 shorthand outlines, with the rules used for each word.",
   path: "/dictionary",
 });
 
-export default async function DictionaryPage() {
-  const initialEntries = await searchDictionary("");
-
+export default function DictionaryPage() {
   return (
-    <div className="px-4 py-20">
-      <div className="mx-auto max-w-6xl">
-        <DictionaryPageContent initialEntries={initialEntries} />
+    <div className="px-4 pt-24 pb-16">
+      <div className="mx-auto max-w-5xl">
+        <PitmanStudio />
       </div>
     </div>
   );

@@ -36,13 +36,13 @@ export function Header() {
             <span className="gradient-text">ShorthandHub</span>
           </Link>
 
-          <nav className="hidden lg:flex flex-1 items-center justify-center gap-1">
+          <nav className="hidden xl:flex flex-1 items-center justify-center gap-1">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
                   link.label.includes("Coming Soon") && "cursor-not-allowed opacity-60 hover:bg-transparent hover:text-muted-foreground"
                 )}
                 onClick={(e) => {
@@ -67,12 +67,12 @@ export function Header() {
 
             {session?.user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger>
-                  <Button variant="ghost" size="icon-sm" className="rounded-full">
+                <DropdownMenuTrigger
+                  render={<Button variant="ghost" size="icon-sm" className="rounded-full" aria-label="Account menu" />}
+                >
                     <div className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-medium">
                       {session.user.name?.charAt(0)?.toUpperCase() ?? <User className="size-4" />}
                     </div>
-                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuLabel>
@@ -106,8 +106,9 @@ export function Header() {
             )}
 
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger>
-                <Button variant="ghost" size="icon-sm" className="lg:hidden">
+              <SheetTrigger
+                render={<Button variant="ghost" size="icon-sm" className="xl:hidden" aria-label="Open menu" />}
+              >
                   <svg
                     width="16"
                     height="16"
@@ -121,7 +122,6 @@ export function Header() {
                     <path d="M2 8h12" />
                     <path d="M2 13h12" />
                   </svg>
-                </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-full max-w-sm p-0">
                 <MobileNav onNavClick={() => setSheetOpen(false)} />

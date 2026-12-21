@@ -5,10 +5,10 @@ export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000
 
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/courses/pitman", label: "Pitman Course" },
+  { href: "/courses/pitman", label: "Pitman" },
   { href: "/courses/gregg", label: "Gregg (Coming Soon)" },
   { href: "/courses/teeline", label: "Teeline (Coming Soon)" },
-  { href: "/dictionary", label: "Dictionary" },
+  { href: "/dictionary", label: "Converter" },
   { href: "/practice", label: "Practice" },
   { href: "/blog", label: "Blog" },
   { href: "/pricing", label: "Pricing" },
