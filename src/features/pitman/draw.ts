@@ -34,7 +34,7 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   W: { chord: -32, bend: 0 }, Y: { chord: -32, bend: 0 }, H: { chord: -52, bend: 0 },
 }
 
-const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TODN: 11, TO: 11, SHOULD: 11, HTICK: 10 }
+const TICK_LENGTH: Record<string, number> = { ITICK: 9, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TODN: 11, TO: 11, SHOULD: 11, HTICK: 10 }
 
 interface Seg {
   p0: P
@@ -122,8 +122,8 @@ export class Canvas {
   }
 
   result(lineY: number) {
-    const minX = Math.min(...this.xs) - 7
-    const width = Math.max(Math.max(...this.xs) + 7 - minX, 26)
+    const minX = Math.min(...this.xs) - 4
+    const width = Math.max(Math.max(...this.xs) + 4 - minX, 18)
     const minY = Math.min(lineY - 42, Math.min(...this.ys) - 6)
     const height = Math.max(lineY + 30, Math.max(...this.ys) + 6) - minY
     const svg =
@@ -163,7 +163,7 @@ function circleOrLoop(cv: Canvas, seg: Seg, atStart: boolean, kind: string, side
     cv.curve(shoulder, at(len * 0.55, w), add(tip, side, w * 0.35), tip, 1.3)
     return
   }
-  const r = kind === "SW" || kind === "SES" ? 4.8 : 3.1
+  const r = kind === "SW" || kind === "SES" ? 4.8 : 2.6
   cv.circle(add(p, side, r), r)
 }
 
@@ -175,7 +175,7 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
   const downstroke = dir(seg.chord)[1] > 0.3
   const useRight = downstroke ? when === "before" : when === "after"
   const side = useRight ? rightOf(d) : leftOf(d)
-  let c = add(p, side, 6)
+  let c = add(p, side, 5)
   if (vowel.aspirate) cv.circle(add(c, side, 4), 1.1, true)
   if (vowel.semi) {
     // Left semicircle for a dot vowel, right semicircle for a dash vowel; always thin.
@@ -225,11 +225,11 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false,
   let shift: number
   if (strokes[0].code === "ITICK") {
     // In a phrase the first word keeps its own position: "I" is first position.
-    shift = lineY - 22 - segs[0].p0[1]
+    shift = lineY - 17 - segs[0].p0[1]
   } else if (key) {
     const top = Math.min(key.p0[1], key.p1[1])
     const bottom = Math.max(key.p0[1], key.p1[1])
-    shift = place === 1 ? lineY - 12 - bottom : place === 2 ? lineY - bottom : lineY - (top + bottom) / 2
+    shift = place === 1 ? lineY - 9 - bottom : place === 2 ? lineY - bottom : lineY - (top + bottom) / 2
   } else {
     shift = (place === 1 ? lineY - 18 : lineY) - segs[0].p0[1]
   }

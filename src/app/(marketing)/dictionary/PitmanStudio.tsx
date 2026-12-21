@@ -38,7 +38,7 @@ function usePhone() {
 
 /** The outlines written along the ruled lines of a notebook page. */
 function Notebook({ outlines, current, onSelect }: { outlines: Outline[]; current?: Outline; onSelect: (i: number) => void }) {
-  const scale = usePhone() ? 0.95 : 1.4;
+  const scale = usePhone() ? 0.95 : 1.25;
   // Every row is tall enough for the highest and deepest outline, so the rules stay evenly spaced.
   const above = Math.ceil(Math.max(42, ...outlines.map((o) => o.line)) * scale);
   const below = Math.ceil(Math.max(30, ...outlines.map((o) => o.height - o.line)) * scale);
@@ -58,7 +58,7 @@ function Notebook({ outlines, current, onSelect }: { outlines: Outline[]; curren
           key={i}
           onClick={() => onSelect(i)}
           aria-pressed={current === o}
-          className="group flex min-w-11 flex-col items-center rounded-sm px-1 sm:min-w-16 sm:px-2"
+          className="group flex min-w-9 flex-col items-center rounded-sm px-0.5 sm:min-w-11 sm:px-1"
           style={{ height: row }}
         >
           <span className="block w-full" style={{ height: above + below }}>
@@ -98,7 +98,7 @@ function Drawing({ outline, scale }: { outline: Outline; scale: number }) {
 function downloadPage(outlines: Outline[]) {
   const pageWidth = 800;
   const rowHeight = 130;
-  const scale = 1.4;
+  const scale = 1.3;
   const lineAt = 80; // height of the ruled line inside a row
   let x = 20;
   let y = 0;
@@ -112,7 +112,7 @@ function downloadPage(outlines: Outline[]) {
     const placed = o.svg
       .replace(/<line [^>]*opacity="0.25"\/>/, "")
       .replace("<svg ", `<svg x="${x}" y="${y + lineAt - o.line * scale}" width="${width}" height="${o.height * scale}" `);
-    x += width + 12;
+    x += width + 6;
     return placed;
   });
   const rules = Array.from(
