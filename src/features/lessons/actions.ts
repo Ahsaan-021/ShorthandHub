@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { PITMAN_LESSONS, type LessonText } from "./pitman-content";
+import { PITMAN_LESSONS } from "./pitman-content";
 
 // The corrected course text (pitman-content.ts) takes the place of what the database holds.
 function corrected<T extends { slug: string; title: string; description: string }>(lesson: T): T {
@@ -31,8 +31,8 @@ export async function getLessonBySlug(slug: string) {
       quizzes: { orderBy: { order: "asc" } },
     },
   });
-  const text: LessonText | null | undefined = lesson && PITMAN_LESSONS[lesson.slug];
-  if (!text) return lesson;
+  const text = lesson ? PITMAN_LESSONS[lesson.slug] : undefined;
+  if (!lesson || !text) return lesson;
   return {
     ...corrected(lesson),
     theory: text.theory,
