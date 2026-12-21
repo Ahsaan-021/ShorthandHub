@@ -127,7 +127,7 @@ export class Canvas {
       `<line x1="${n1(minX)}" x2="${n1(minX + width)}" y1="${lineY}" y2="${lineY}" stroke-width="0.6" opacity="0.25"/>` +
       this.parts.join("") +
       `</svg>`
-    return { svg, width: Math.ceil(width), height: Math.ceil(height) }
+    return { svg, width: Math.ceil(width), height: Math.ceil(height), line: lineY - minY }
   }
 }
 

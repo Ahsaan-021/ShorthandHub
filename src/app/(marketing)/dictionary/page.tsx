@@ -9,7 +9,7 @@ export const metadata = generateMetadata({
 
 export default function DictionaryPage() {
   return (
-    <div className="px-4 pt-24 pb-16">
+    <div className="px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <PitmanStudio />
       </div>

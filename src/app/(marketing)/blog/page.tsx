@@ -13,7 +13,7 @@ export default async function BlogPage() {
   const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
 
   return (
-    <div className="px-4 py-20">
+    <div className="px-4 py-12">
       <div className="mx-auto max-w-6xl">
         <BlogListingContent posts={posts} categories={categories} />
       </div>

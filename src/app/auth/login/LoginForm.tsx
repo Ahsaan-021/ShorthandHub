@@ -109,7 +109,6 @@ export function LoginForm() {
         </Button>
 
         <div className="text-center text-xs text-muted-foreground space-y-2">
-          <p>Demo account: admin@shorthandhub.com / Admin123!</p>
           <p>
             Don&apos;t have an account?{" "}
             <Link href="/auth/register" className="text-primary hover:underline font-medium">

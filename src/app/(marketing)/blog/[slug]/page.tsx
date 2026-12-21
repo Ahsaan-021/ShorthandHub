@@ -32,7 +32,7 @@ export default async function BlogPostPage({ params }: Props) {
     : [];
 
   return (
-    <div className="px-4 py-20">
+    <div className="px-4 py-12">
       <div className="mx-auto max-w-6xl">
         <BlogPostContent
           post={post as any}

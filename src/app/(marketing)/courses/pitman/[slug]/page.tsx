@@ -24,7 +24,7 @@ export default async function LessonPage({ params }: Props) {
   if (!lesson) notFound();
 
   return (
-    <div className="px-4 py-24">
+    <div className="px-4 py-12">
       <div className="mx-auto max-w-4xl">
         <LessonDetailContent lesson={lesson as any} />
       </div>

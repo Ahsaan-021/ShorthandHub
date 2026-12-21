@@ -30,7 +30,7 @@ function label(s: Stroke): string {
 
 export function outlineFor(word: string, version: Version): Outline {
   const clean = word.toLowerCase()
-  const empty = { word, sounds: "", strokes: [], rules: [], svg: "", width: 0, height: 0 }
+  const empty = { word, sounds: "", strokes: [], rules: [], svg: "", width: 0, height: 0, line: 0 }
 
   const short = drawShortForm(clean, version)
   if (short) {

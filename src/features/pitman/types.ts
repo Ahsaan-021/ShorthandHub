@@ -57,4 +57,6 @@ export interface Outline {
   svg: string
   width: number
   height: number
+  /** distance of the ruled line from the top of the drawing */
+  line: number
 }

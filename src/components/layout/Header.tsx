@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
-import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Sun, Moon, User, LogOut, LayoutDashboard, Settings } from "lucide-react";
+import { Sun, Moon, User, LogOut, LayoutDashboard, Settings } from "lucide-react";
 import { NAV_LINKS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -23,31 +21,26 @@ import { MobileNav } from "./MobileNav";
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { data: session } = useSession();
   const { theme, setTheme } = useTheme();
 
   return (
     <header className="fixed top-0 right-0 left-0 z-50">
-      <div className="glass border-b border-border/50">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2 font-bold text-lg shrink-0">
-            <BookOpen className="size-5 text-primary" />
-            <span className="gradient-text">ShorthandHub</span>
+      <div className="border-b bg-background">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:px-6">
+          <Link href="/" className="shrink-0 font-display text-xl font-semibold">
+            ShorthandHub
           </Link>
 
-          <nav className="hidden xl:flex flex-1 items-center justify-center gap-1">
+          <nav aria-label="Main" className="hidden h-full items-center gap-5 md:flex">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={cn(
-                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
-                  link.label.includes("Coming Soon") && "cursor-not-allowed opacity-60 hover:bg-transparent hover:text-muted-foreground"
-                )}
-                onClick={(e) => {
-                  if (link.label.includes("Coming Soon")) e.preventDefault();
-                }}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className="flex h-full items-center whitespace-nowrap border-b-2 border-b-transparent pt-0.5 text-muted-foreground hover:text-foreground aria-[current=page]:border-b-margin aria-[current=page]:text-foreground"
               >
                 {link.label}
               </Link>
@@ -101,13 +94,13 @@ export function Header() {
               </DropdownMenu>
             ) : (
               <Button onClick={() => router.push("/auth/login")} variant="default" size="sm">
-                Sign In
+                Sign in
               </Button>
             )}
 
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger
-                render={<Button variant="ghost" size="icon-sm" className="xl:hidden" aria-label="Open menu" />}
+                render={<Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Open menu" />}
               >
                   <svg
                     width="16"
