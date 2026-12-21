@@ -260,7 +260,7 @@ export function LessonDetailContent({ lesson }: { lesson: Lesson }) {
                         <button
                           key={idx}
                           onClick={() => handleQuizAnswer(q.id, idx, q.correct)}
-                          disabled={result !== null}
+                          disabled={!!result}
                           className={cn(
                             "w-full text-left p-3 rounded-lg border text-sm transition-colors",
                             isCorrect && "border-green-500 bg-green-500/10 text-green-700 dark:text-green-300",

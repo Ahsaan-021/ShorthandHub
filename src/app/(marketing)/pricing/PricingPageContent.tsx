@@ -73,7 +73,7 @@ export function PricingPageContent() {
       >
         <h1 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h1>
         <p className="text-muted-foreground mb-8">
-          Choose the plan that fits your learning journey. Upgrade anytime.
+          The converter and lessons are free to use today. Paid plans are not on sale yet, and their features are still planned.
         </p>
         <div className="inline-flex items-center gap-3 rounded-full border p-1">
           <button
@@ -151,8 +151,10 @@ export function PricingPageContent() {
                 variant={tier.popular ? "default" : "outline"}
                 size="lg"
                 className="w-full"
+                disabled={tier.price.monthly > 0}
+                onClick={() => { window.location.href = "/dictionary"; }}
               >
-                {tier.cta}
+                {tier.price.monthly > 0 ? "Coming soon" : "Open the converter"}
               </Button>
             </motion.div>
           );

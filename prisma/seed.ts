@@ -453,7 +453,9 @@ At ShorthandHub, we support all three systems. Start with the one that matches y
   }
 
   // ── Admin User ──────────────────────────────────────────────
-  const hashedPassword = await bcrypt.hash("Admin123!", 12);
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) throw new Error("Set ADMIN_PASSWORD before seeding");
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
   await prisma.user.upsert({
     where: { email: "admin@shorthandhub.com" },
     update: {},
