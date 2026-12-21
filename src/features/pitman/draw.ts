@@ -73,7 +73,7 @@ const n1 = (x: number) => Math.round(x * 10) / 10
 
 /** pen widths: the difference must stay clear on a phone and in the downloaded page */
 const LIGHT = 1.15
-const HEAVY = 4.2
+const HEAVY = 3.4
 
 export class Canvas {
   parts: string[] = []
@@ -182,8 +182,8 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
     const k = vowel.mark === "dot" ? -4.7 : 4.7
     return cv.curve(add(c, [-k / 2, -3.5]), add(c, [k, -3.5]), add(c, [k, 3.5]), add(c, [-k / 2, 3.5]), 1.1)
   }
-  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2.7 : 1.15, true)
-  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 4.2 : LIGHT)
+  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2.3 : 1.15, true)
+  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 3.2 : LIGHT)
   // Diphthong signs keep the same orientation on every stroke.
   const shapes: Record<string, P[]> = {
     I: [[-3, -3], [0, 3], [3, -3]],
