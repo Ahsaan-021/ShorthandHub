@@ -191,7 +191,7 @@ const STROKE_FORMS: Record<string, [Stroke, Place]> = {
 /** Stroke used for a word when it is part of a phrase. */
 export function phraseStroke(word: string): Stroke | null {
   const extra: Record<string, Stroke> = {
-    should: st("SHOULD"), of: st("OF"), to: st("TO"), be: st("B"), it: st("T"), do: st("D"), am: st("M"),
+    should: st("SHOULD"), of: st("OF"), to: st("TODN"), be: st("B"), it: st("T"), do: st("D"), am: st("M"),
     the: st("THE_DOWN"), you: st("YOU"), will: st("LU", { startHook: "W" }),
   }
   const found = Object.hasOwn(STROKE_FORMS, word) ? STROKE_FORMS[word][0] : Object.hasOwn(extra, word) ? extra[word] : null
@@ -388,8 +388,8 @@ const CONTRACTIONS: Record<string, [Stroke[], Place]> = {
   thankfully: [[st("TH"), st("F")], 1],
   unthankful: [[st("N"), st("TH"), st("F")], 1],
   unthankfully: [[st("N"), st("TH"), st("F")], 1],
-  together: [[st("TO"), st("G")], 2],
-  togetherness: [[st("TO"), st("G"), st("N", { endCircle: "S" })], 2],
+  together: [[st("TODN"), st("G")], 2],
+  togetherness: [[st("TODN"), st("G"), st("N", { endCircle: "S" })], 2],
   whenever: [[st("V", { startHook: "W" })], 3],
   whensoever: [[st("V", { startCircle: "SW" })], 3],
   whatever: [[st("V", { semicircle: true })], 2],
@@ -434,6 +434,7 @@ const CONTRACTIONS: Record<string, [Stroke[], Place]> = {
   questionableness: [[st("K", { startHook: "W", endCircle: "S" }), st("B"), st("N", { endCircle: "S" })], 1],
   unquestionable: [[st("N"), st("K", { startHook: "W", endCircle: "S" }), st("B")], 1],
   unquestionably: [[st("N"), st("K", { startHook: "W", endCircle: "S" }), st("B")], 1],
+  altogether: [[st("TODN", { heavy: true }), st("G")], 1],
 }
 
 // Pitman 2000 dropped most New Era contractions, so that version writes these words out by rule.
@@ -444,6 +445,8 @@ export function drawShortForm(word: string, version: Version = "new-era") {
     const [stroke, place] = STROKE_FORMS[word]
     return drawStrokes([{ ...stroke }], place)
   }
+  // "today": the tick for "to" joined to D.
+  if (word === "today") return drawStrokes([st("TODN"), st("D")], 3)
   if (version === "new-era" && Object.hasOwn(CONTRACTIONS, word)) {
     const [strokes, place] = CONTRACTIONS[word]
     return drawStrokes(strokes.map((stroke) => ({ ...stroke })), place)

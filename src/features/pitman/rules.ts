@@ -168,7 +168,7 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version,
     const isStraight = STRAIGHT.has(c) || stroke.code === "RU"
 
     const ter = isTD(at(i)) || at(i) === "DH" || (stroke.code === "NG" && (at(i) === "K" || at(i) === "G"))
-    if (CURVES.has(c) && !stroke.startHook && !(stroke.code === "LU" && !strokes.length) && i + 1 < n && ter && at(i + 1) === "R") {
+    if (CURVES.has(c) && !stroke.startHook && !(stroke.code === "LU" && !strokes.length && at(i) !== "T") && i + 1 < n && ter && at(i + 1) === "R") {
       const er = cons[i + 1].vb
       const vowelNext = i + 2 < n ? strong(cons[i + 2].vb).length : strong(tail).length
       if (er.length === 1 && er[0].sound === "ER" && er[0].weak && !vowelNext) {

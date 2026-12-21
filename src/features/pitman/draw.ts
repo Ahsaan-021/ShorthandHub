@@ -26,7 +26,7 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   RU: { chord: -32, bend: 0 }, RD: { chord: 48, bend: -1 },
   // joined signs used in phrases
   ITICK: { chord: 66, bend: 0 }, IUP: { chord: -66, bend: 0 }, YOU: { chord: 0, bend: -1 },
-  THE_DOWN: { chord: 115, bend: 0 }, THE_UP: { chord: -55, bend: 0 }, OF: { chord: 45, bend: 0 }, TO: { chord: -45, bend: 0 },
+  THE_DOWN: { chord: 115, bend: 0 }, THE_UP: { chord: -55, bend: 0 }, OF: { chord: 45, bend: 0 }, TODN: { chord: 45, bend: 0 }, TO: { chord: -45, bend: 0 },
   // curve strokes written the other way round (reversed forms for the R hook)
   FREV: { chord: 45, bend: -1 }, VREV: { chord: 45, bend: -1 }, THREV: { chord: 90, bend: -1 }, DHREV: { chord: 90, bend: -1 },
   SHOULD: { chord: -45, bend: 0 },
@@ -34,7 +34,7 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   W: { chord: -32, bend: 0 }, Y: { chord: -32, bend: 0 }, H: { chord: -52, bend: 0 },
 }
 
-const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TO: 11, SHOULD: 11, HTICK: 10 }
+const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TODN: 11, TO: 11, SHOULD: 11, HTICK: 10 }
 
 interface Seg {
   p0: P
@@ -164,7 +164,9 @@ function circleOrLoop(cv: Canvas, seg: Seg, atStart: boolean, kind: string, side
 }
 
 function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after", nth: number) {
-  const t = { 1: 0.12, 2: 0.5, 3: 0.88 }[vowel.place] + nth * 0.14 * (vowel.place === 3 ? -1 : 1)
+  // Diphthong signs sit right at the start or end of the stroke in first and third place.
+  const at = vowel.mark === "dot" || vowel.mark === "dash" ? { 1: 0.12, 2: 0.5, 3: 0.88 } : { 1: 0.04, 2: 0.5, 3: 0.96 }
+  const t = at[vowel.place] + nth * 0.14 * (vowel.place === 3 ? -1 : 1)
   const { p, d } = pointAt(seg, t)
   const downstroke = dir(seg.chord)[1] > 0.3
   const useRight = downstroke ? when === "before" : when === "after"
