@@ -39,6 +39,8 @@ function build(words: string[]) {
       if (prev === "T" || prev === "D" || prev === "DH" || prev === "TH") stroke.code = "THE_UP"
       rules.push("Tick the: a short tick on the end stands for the word the")
     }
+    // "I am" keeps the first-place dot of "am", as in the reference outline.
+    if (word === "am" && words[0] === "i") stroke.before = [{ sound: "AE1", place: 1, mark: "dot", heavy: false, weak: false }]
     strokes.push(stroke)
   }
   return { strokes, rules }

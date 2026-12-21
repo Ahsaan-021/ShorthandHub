@@ -25,7 +25,7 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   LU: { chord: -52, bend: -1 }, LD: { chord: 128, bend: 1 },
   RU: { chord: -32, bend: 0 }, RD: { chord: 48, bend: -1 },
   // joined signs used in phrases
-  ITICK: { chord: 66, bend: 0 }, IUP: { chord: -66, bend: 0 }, YOU: { chord: 0, bend: -1 },
+  ITICK: { chord: 45, bend: 0 }, IUP: { chord: -66, bend: 0 }, YOU: { chord: 0, bend: -1 },
   THE_DOWN: { chord: 115, bend: 0 }, THE_UP: { chord: -55, bend: 0 }, OF: { chord: 45, bend: 0 }, TODN: { chord: 45, bend: 0 }, TO: { chord: -45, bend: 0 },
   // curve strokes written the other way round (reversed forms for the R hook)
   FREV: { chord: 45, bend: -1 }, VREV: { chord: 45, bend: -1 }, THREV: { chord: 90, bend: -1 }, DHREV: { chord: 90, bend: -1 },
@@ -72,8 +72,8 @@ function pointAt(s: Seg, t: number): { p: P; d: P } {
 const n1 = (x: number) => Math.round(x * 10) / 10
 
 /** pen widths: the difference must stay clear on a phone and in the downloaded page */
-const LIGHT = 1.15
-const HEAVY = 3.4
+const LIGHT = 1.3
+const HEAVY = 2.7
 
 export class Canvas {
   parts: string[] = []
@@ -182,8 +182,8 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
     const k = vowel.mark === "dot" ? -4.7 : 4.7
     return cv.curve(add(c, [-k / 2, -3.5]), add(c, [k, -3.5]), add(c, [k, 3.5]), add(c, [-k / 2, 3.5]), 1.1)
   }
-  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2.3 : 1.15, true)
-  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 3.2 : LIGHT)
+  if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2.1 : 1.15, true)
+  if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 2.7 : LIGHT)
   // Diphthong signs keep the same orientation on every stroke.
   const shapes: Record<string, P[]> = {
     I: [[-3, -3], [0, 3], [3, -3]],
@@ -225,11 +225,11 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false,
   let shift: number
   if (strokes[0].code === "ITICK") {
     // In a phrase the first word keeps its own position: "I" is first position.
-    shift = lineY - 30 - segs[0].p0[1]
+    shift = lineY - 22 - segs[0].p0[1]
   } else if (key) {
     const top = Math.min(key.p0[1], key.p1[1])
     const bottom = Math.max(key.p0[1], key.p1[1])
-    shift = place === 1 ? lineY - 9 - bottom : place === 2 ? lineY - bottom : lineY - (top + bottom) / 2
+    shift = place === 1 ? lineY - 12 - bottom : place === 2 ? lineY - bottom : lineY - (top + bottom) / 2
   } else {
     shift = (place === 1 ? lineY - 18 : lineY) - segs[0].p0[1]
   }

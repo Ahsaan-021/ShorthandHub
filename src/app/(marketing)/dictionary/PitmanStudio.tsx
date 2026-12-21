@@ -94,25 +94,34 @@ function Drawing({ outline, scale }: { outline: Outline; scale: number }) {
   );
 }
 
-/** Lays the outlines out on one downloadable page. */
+/** Lays the outlines out on one downloadable page, every outline on its row's ruled line. */
 function downloadPage(outlines: Outline[]) {
   const pageWidth = 800;
   const rowHeight = 130;
+  const scale = 1.4;
+  const lineAt = 80; // height of the ruled line inside a row
   let x = 20;
   let y = 0;
   const items = outlines.map((o) => {
-    const width = Math.min(o.width * 1.4, pageWidth - 40);
-    if (x + width > pageWidth - 20) {
+    const width = o.width * scale;
+    if (x + width > pageWidth - 20 && x > 20) {
       x = 20;
       y += rowHeight;
     }
-    const placed = o.svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${width}" height="${rowHeight - 10}" preserveAspectRatio="xMidYMax meet" `);
-    x += width + 16;
+    // The outline's own short piece of line is dropped in favour of one line across the page.
+    const placed = o.svg
+      .replace(/<line [^>]*opacity="0.25"\/>/, "")
+      .replace("<svg ", `<svg x="${x}" y="${y + lineAt - o.line * scale}" width="${width}" height="${o.height * scale}" `);
+    x += width + 12;
     return placed;
   });
+  const rules = Array.from(
+    { length: y / rowHeight + 1 },
+    (_, i) => `<line x1="12" x2="${pageWidth - 12}" y1="${i * rowHeight + lineAt}" y2="${i * rowHeight + lineAt}" stroke="#9aa8bd" stroke-width="0.8"/>`,
+  );
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${pageWidth}" height="${y + rowHeight}" color="black">` +
-    `<rect width="100%" height="100%" fill="white"/>${items.join("")}</svg>`;
+    `<rect width="100%" height="100%" fill="white"/>${rules.join("")}${items.join("")}</svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   const link = document.createElement("a");
   link.href = url;
