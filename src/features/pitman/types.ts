@@ -7,6 +7,11 @@ export interface Vowel {
   heavy: boolean
   /** unstressed schwa: omitted inside a word */
   weak: boolean
+  stressed?: boolean
+  /** a further vowel follows the diphthong: a tick is added to its sign */
+  triphone?: boolean
+  /** diphthong written joined to the start or end of the outline */
+  joined?: boolean
 }
 
 export type Hook = "R" | "L" | "N" | "F" | "SHUN" | "W" | "Y"
@@ -28,6 +33,8 @@ export interface Stroke {
 
 export interface Outline {
   word: string
+  /** two or more words written as one outline */
+  phrase?: boolean
   sounds: string
   /** "short-form": fixed form. "rules": built from dictionary sounds. "guess": sounds guessed from spelling. */
   source: "short-form" | "rules" | "guess" | "unsupported"

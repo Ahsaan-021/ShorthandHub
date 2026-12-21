@@ -38,6 +38,8 @@ export function parseSounds(word: string, phones: string[]): { consonants: Conso
     }
     // "figure", "failure": the y glide before a final -ure is not written as a stroke.
     if (base === "Y" && phones[i + 1] === "ER0") continue
+    // "new", "due", "tune": standard British "yoo", which the American dictionary gives as "oo".
+    if (base === "UW" && /^(N|T|D)$/.test(phones[i - 1] ?? "") && /ew|ue|u[b-df-hj-np-tv-z]/.test(word) && !/oo|ou|wo/.test(word)) base = "YUW"
     const spec = VOWELS[base]
     if (!spec) {
       push(base)
@@ -54,7 +56,10 @@ export function parseSounds(word: string, phones: string[]): { consonants: Conso
         continue
       }
     }
-    pending.push({ sound: base, ...chosen, weak })
+    const last = pending[pending.length - 1]
+    // A vowel straight after a diphthong: one sign with a tick (triphone).
+    if (last && !last.triphone && ["I", "OI", "OW", "U"].includes(last.mark)) last.triphone = true
+    else pending.push({ sound: base, ...chosen, weak, stressed: stress === "1" })
     if (base === "ER") push("R")
   }
   return { consonants, tail: pending }

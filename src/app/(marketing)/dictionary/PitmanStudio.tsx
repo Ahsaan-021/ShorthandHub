@@ -10,7 +10,7 @@ const VERSIONS: { value: Version; label: string }[] = [
   { value: "2000", label: "Pitman 2000" },
 ];
 
-const EXAMPLES = ["The nation is in the station.", "Stop and pay the paper bill.", "My mother sent a letter today."];
+const EXAMPLES = ["The nation is in the station.", "I am in the office, you may come.", "Stop and pay the paper bill.", "My mother sent a letter today."];
 
 const SOURCE: Record<Outline["source"], { text: string; style: string }> = {
   "short-form": { text: "Short form", style: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
@@ -62,6 +62,7 @@ function downloadPage(outlines: Outline[]) {
 export function PitmanStudio() {
   const [text, setText] = useState(EXAMPLES[0]);
   const [version, setVersion] = useState<Version>("new-era");
+  const [phrasing, setPhrasing] = useState(true);
   const [outlines, setOutlines] = useState<Outline[]>([]);
   const [truncated, setTruncated] = useState(false);
   const [selected, setSelected] = useState(0);
@@ -78,7 +79,7 @@ export function PitmanStudio() {
         const res = await fetch("/api/pitman", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, version }),
+          body: JSON.stringify({ text, version, phrasing }),
           signal: controller.signal,
         });
         if (!res.ok) throw new Error();
@@ -95,7 +96,7 @@ export function PitmanStudio() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [text, version]);
+  }, [text, version, phrasing]);
 
   const shown = text.trim() ? outlines : [];
   const current = shown[Math.min(selected, shown.length - 1)];
@@ -124,6 +125,18 @@ export function PitmanStudio() {
               </button>
             ))}
           </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={phrasing}
+              onChange={(e) => {
+                setPhrasing(e.target.checked);
+                setSelected(0);
+              }}
+              className="size-4 accent-primary"
+            />
+            Join phrases
+          </label>
           <span className="text-xs text-muted-foreground">{text.length}/2000</span>
         </div>
         <textarea
@@ -197,7 +210,7 @@ export function PitmanStudio() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-bold">{current.word}</h2>
               <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", SOURCE[current.source].style)}>
-                {SOURCE[current.source].text}
+                {current.phrase ? "Phrase" : SOURCE[current.source].text}
               </span>
             </div>
             {current.sounds && <p className="font-mono text-sm text-muted-foreground">Sounds: {current.sounds}</p>}

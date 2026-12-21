@@ -1,6 +1,7 @@
 import { dictionary } from "cmu-pronouncing-dictionary"
 import { drawStrokes } from "./draw"
 import { buildStrokes } from "./rules"
+import { phraseAt } from "./phrases"
 import { drawShortForm } from "./short-forms"
 import { guessSounds, parseSounds } from "./sounds"
 import type { Outline, Stroke, Version } from "./types"
@@ -47,8 +48,7 @@ export function outlineFor(word: string, version: Version): Outline {
   if (!strokes.length) return { ...empty, source: "unsupported", sounds: phones.join(" ") }
 
   const vowels = [...consonants.flatMap((c) => c.vb), ...tail]
-  const stressed = phones.filter((p) => /\d/.test(p)).findIndex((p) => p.endsWith("1"))
-  const place = (vowels[Math.max(stressed, 0)] ?? vowels[0])?.place ?? 2
+  const place = (vowels.find((v) => v.stressed) ?? vowels[0])?.place ?? 2
 
   return {
     ...empty,
@@ -60,7 +60,18 @@ export function outlineFor(word: string, version: Version): Outline {
   }
 }
 
-export function convert(text: string, version: Version) {
-  const words = text.replace(/[’‘]/g, "'").match(/[A-Za-z]+(?:'[A-Za-z]+)*/g) ?? []
-  return { outlines: words.slice(0, MAX_WORDS).map((w) => outlineFor(w, version)), truncated: words.length > MAX_WORDS }
+export function convert(text: string, version: Version, phrasing = true) {
+  const source = text.replace(/[’‘]/g, "'")
+  const matches = [...source.matchAll(/[A-Za-z]+(?:'[A-Za-z]+)*/g)]
+  const words = matches.map((m) => m[0])
+  // Words may only be joined when nothing but spaces separates them.
+  const joinable = matches.map((m, i) => i > 0 && /^[ \t]+$/.test(source.slice(matches[i - 1].index + words[i - 1].length, m.index)))
+  const outlines: Outline[] = []
+  let i = 0
+  while (i < words.length && outlines.length < MAX_WORDS) {
+    const phrase = phrasing ? phraseAt(words, i, joinable) : null
+    outlines.push(phrase ? phrase.outline : outlineFor(words[i], version))
+    i += phrase ? phrase.length : 1
+  }
+  return { outlines, truncated: i < words.length }
 }

@@ -24,8 +24,16 @@ const SHAPES: Record<string, { chord: number; bend: -1 | 0 | 1 }> = {
   M: { chord: 0, bend: -1 }, N: { chord: 0, bend: 1 }, NG: { chord: 0, bend: 1 },
   LU: { chord: -52, bend: -1 }, LD: { chord: 128, bend: 1 },
   RU: { chord: -32, bend: 0 }, RD: { chord: 48, bend: -1 },
+  // joined signs used in phrases
+  ITICK: { chord: 66, bend: 0 }, IUP: { chord: -66, bend: 0 }, YOU: { chord: 0, bend: -1 },
+  THE_DOWN: { chord: 115, bend: 0 }, THE_UP: { chord: -55, bend: 0 }, OF: { chord: 45, bend: 0 }, TO: { chord: -45, bend: 0 },
+  // curve strokes written the other way round (reversed forms for the R hook)
+  FREV: { chord: 45, bend: -1 }, VREV: { chord: 45, bend: -1 }, THREV: { chord: 90, bend: -1 }, DHREV: { chord: 90, bend: -1 },
+  SHOULD: { chord: -45, bend: 0 },
   W: { chord: -32, bend: 0 }, Y: { chord: -32, bend: 0 }, H: { chord: -52, bend: 0 },
 }
+
+const TICK_LENGTH: Record<string, number> = { ITICK: 11, IUP: 11, YOU: 12, THE_DOWN: 10, THE_UP: 10, OF: 11, TO: 11, SHOULD: 11 }
 
 interface Seg {
   p0: P
@@ -39,7 +47,7 @@ interface Seg {
 
 function makeSeg(s: Stroke, start: P): Seg {
   const shape = SHAPES[s.code]
-  const length = s.half ? 15 : s.double ? 54 : 30
+  const length = TICK_LENGTH[s.code] ?? (s.half ? 15 : s.double ? 54 : 30)
   const p1 = add(start, dir(shape.chord), length)
   const k = shape.bend ? length * 0.3905 : length / 3
   return {
@@ -78,6 +86,23 @@ export class Canvas {
     this.see(p0, c1, c2, p1)
     const f = (p: P) => `${n1(p[0])},${n1(p[1])}`
     this.parts.push(`<path d="M${f(p0)}C${f(c1)} ${f(c2)} ${f(p1)}" stroke-width="${width}"/>`)
+  }
+
+  /** heavy curve: thin at both ends and thick in the middle, as written with a pen */
+  swell(s: Seg, width: number) {
+    this.see(s.p0, s.c1, s.c2, s.p1)
+    const a: string[] = []
+    const b: string[] = []
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24
+      const { p, d } = pointAt(s, t)
+      const half = (1.4 + (width + 0.8 - 1.4) * Math.sin(Math.PI * t) ** 0.8) / 2
+      const l = add(p, leftOf(d), half)
+      const r = add(p, rightOf(d), half)
+      a.push(`${n1(l[0])},${n1(l[1])}`)
+      b.unshift(`${n1(r[0])},${n1(r[1])}`)
+    }
+    this.parts.push(`<path d="M${a.join("L")}L${b.join("L")}Z" fill="currentColor" stroke-width="0.4"/>`)
   }
 
   line(a: P, b: P, width: number) {
@@ -143,19 +168,28 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
   const downstroke = dir(seg.chord)[1] > 0.3
   const useRight = downstroke ? when === "before" : when === "after"
   const side = useRight ? rightOf(d) : leftOf(d)
-  const c = add(p, side, 6)
+  let c = add(p, side, 6)
   if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2 : 1.1, true)
   if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 2.8 : 1.1)
   // Diphthong signs keep the same orientation on every stroke.
-  const q = (x: number, y: number): P => [c[0] + x, c[1] + y]
-  const lines: Record<string, P[]> = {
-    I: [q(-3, -3), q(0, 3), q(3, -3)],
-    OI: [q(-3, -3), q(2, -3), q(2, 3)],
-    OW: [q(-3, 3), q(0, -3), q(3, 3)],
-    U: [q(-3, -2), q(-2.5, 3), q(2.5, 3), q(3, -2)],
+  const shapes: Record<string, P[]> = {
+    I: [[-3, -3], [0, 3], [3, -3]],
+    OI: [[-3, -3], [2, -3], [2, 3]],
+    OW: [[-3, 3], [0, -3], [3, 3]],
+    U: [[-3, 2], [-2.6, -0.5], [-1.5, -1.9], [0, -2.5], [1.5, -1.9], [2.6, -0.5], [3, 2]], // small arch
   }
-  const points = lines[vowel.mark]
+  const shape = shapes[vowel.mark]
+  if (vowel.joined) {
+    // The sign touches the stroke: its end meets the start, or its start meets the end.
+    const anchor = when === "before" ? shape[shape.length - 1] : shape[0]
+    c = add(pointAt(seg, when === "before" ? 0 : 1).p, anchor, -1)
+  }
+  const points = shape.map((q): P => add(c, q))
   for (let i = 1; i < points.length; i++) cv.line(points[i - 1], points[i], 1.1)
+  if (vowel.triphone) {
+    const tip = points[points.length - 1]
+    cv.line(tip, add(tip, [3, 1.5]), 1.1)
+  }
 }
 
 export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false) {
@@ -171,7 +205,10 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false)
   const lineY = 0
   const key = segs.find((s) => Math.abs(dir(s.chord)[1]) > 0.3)
   let shift: number
-  if (key) {
+  if (strokes[0].code === "ITICK") {
+    // In a phrase the first word keeps its own position: "I" is first position.
+    shift = lineY - 30 - segs[0].p0[1]
+  } else if (key) {
     const top = Math.min(key.p0[1], key.p1[1])
     const bottom = Math.max(key.p0[1], key.p1[1])
     shift = place === 1 ? lineY - 9 - bottom : place === 2 ? lineY - bottom : lineY - (top + bottom) / 2
@@ -186,7 +223,8 @@ export function drawStrokes(strokes: Stroke[], place: 1 | 2 | 3, comDot = false)
   strokes.forEach((s, i) => {
     const seg = segs[i]
     const width = s.heavy ? 3.6 : 1.4
-    cv.curve(seg.p0, seg.c1, seg.c2, seg.p1, width)
+    if (s.heavy && seg.bend) cv.swell(seg, width)
+    else cv.curve(seg.p0, seg.c1, seg.c2, seg.p1, width)
 
     // On a straight stroke a circle written on the R-hook side already stands for s + consonant + r.
     if (s.startHook && !(s.startHook === "R" && s.startCircle && !seg.bend)) hook(cv, seg, true, s.startHook, width)

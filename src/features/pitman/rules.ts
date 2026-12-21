@@ -175,5 +175,21 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version)
     s.after = strong(s.after)
   }
   if (vowelsBefore(0).length && strokes[0]) rules.add("A vowel before the first consonant is written before the stroke")
+  const first = strokes[0]
+  const down = (code: string) => ["P", "B", "T", "D", "CH", "JH", "F", "V", "TH", "DH", "S", "Z", "SH", "ZH", "N", "RD"].includes(code)
+  const head = first?.before[0]
+  if (head?.mark === "I" && !head.triphone && down(first.code) && !first.startHook && !first.startCircle) {
+    head.joined = true
+    rules.add("Diphthong I joined to the start of the stroke")
+  }
+  const end = last?.after[last.after.length - 1]
+  if (end && tail.includes(end) && !end.triphone && !last.endHook && !last.endCircle && !last.half) {
+    if ((end.mark === "I" && last.code === "N") || ((end.mark === "OW" || end.mark === "U") && down(last.code))) {
+      end.joined = true
+      rules.add("Diphthong joined to the end of the stroke")
+    }
+  }
+  if (strokes.some((s) => [...s.before, ...s.after].some((x) => x.triphone)))
+    rules.add("Triphone: a tick on the diphthong sign adds a second vowel")
   return { strokes, rules: [...rules] }
 }
