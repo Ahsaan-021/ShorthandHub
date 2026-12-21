@@ -202,6 +202,19 @@ export const SHORT_FORMS = [...Object.keys(FORMS), ...Object.keys(STROKE_FORMS),
 
 /** Contractions: long words written as a shortened run of joined strokes. */
 const CONTRACTIONS: Record<string, [Stroke[], Place]> = {
+  // Optional contractions the source list recommends first.
+  electronic: [[st("LD"), st("K", { endHook: "N" })], 2],
+  youngest: [[st("NG", { heavy: true, endCircle: "ST" })], 3],
+  businessman: [[st("B", { endCircle: "S" }), st("M", { endHook: "N" })], 3],
+  greatest: [[st("G", { startHook: "R", endCircle: "ST" })], 1],
+  quarter: [[st("K", { startHook: "W", bigHook: true, double: true })], 1],
+  electron: [[st("LD"), st("K", { endHook: "N" })], 2],
+  development: [[st("V", { startHook: "L" }), st("P")], 2],
+  extraordinary: [[st("K", { endCircle: "S" }), st("T"), st("RD", { half: true, heavy: true })], 2],
+  possibility: [[st("P", { endCircle: "S" }), st("B")], 2],
+  question: [[st("K", { startHook: "W", bigHook: true, endHook: "N" })], 1],
+  unfortunate: [[st("N"), st("F", { cross: true })], 2],
+  longest: [[st("LU"), st("NG", { heavy: true, endCircle: "ST" })], 1],
   advertise: [[st("D"), st("V", { startCircle: "S" })], 3],
   advertised: [[st("D"), st("V", { startCircle: "S" })], 3],
   advertisement: [[st("D"), st("V", { startCircle: "S" })], 3],
