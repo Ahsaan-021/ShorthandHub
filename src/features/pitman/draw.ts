@@ -172,6 +172,12 @@ function vowelMark(cv: Canvas, seg: Seg, vowel: Vowel, when: "before" | "after",
   const useRight = downstroke ? when === "before" : when === "after"
   const side = useRight ? rightOf(d) : leftOf(d)
   let c = add(p, side, 6)
+  if (vowel.aspirate) cv.circle(add(c, side, 4), 1.1, true)
+  if (vowel.semi) {
+    // Left semicircle for a dot vowel, right semicircle for a dash vowel; always thin.
+    const k = vowel.mark === "dot" ? -4.7 : 4.7
+    return cv.curve(add(c, [-k / 2, -3.5]), add(c, [k, -3.5]), add(c, [k, 3.5]), add(c, [-k / 2, 3.5]), 1.1)
+  }
   if (vowel.mark === "dot") return cv.circle(c, vowel.heavy ? 2 : 1.1, true)
   if (vowel.mark === "dash") return cv.line(add(c, side, -2.6), add(c, side, 2.6), vowel.heavy ? 2.8 : 1.1)
   // Diphthong signs keep the same orientation on every stroke.

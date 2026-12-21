@@ -2,6 +2,7 @@ import { dictionary } from "cmu-pronouncing-dictionary"
 import { Canvas, drawStrokes } from "./draw"
 import { phraseAt } from "./phrases"
 import { drawShortForm } from "./short-forms"
+import { medialSigns } from "./medial"
 import { guessSounds, parseSounds } from "./sounds"
 import { buildWord } from "./affixes"
 import type { Outline, Stroke, Version } from "./types"
@@ -44,9 +45,12 @@ export function outlineFor(word: string, version: Version): Outline {
   const prefix =
     /^co[mn][b-df-hj-np-tv-z]/.test(clean) && consonants.length > 2 && consonants[0].c === "K" && /^(M|N|NG)$/.test(consonants[1].c)
   if (prefix) consonants = consonants.slice(2)
+  const medial = medialSigns(clean, consonants)
+  consonants = medial.consonants
   const built = buildWord(clean, consonants, tail, version)
   const { strokes, rules, ingDot, selfCircle } = built
   tail = built.tail
+  rules.push(...medial.rules)
   if (prefix) rules.unshift("com- / con-: a light dot before the first stroke")
   if (!strokes.length) return { ...empty, source: "unsupported", sounds: phones.join(" ") }
 

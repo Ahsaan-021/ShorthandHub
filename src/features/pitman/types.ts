@@ -12,6 +12,12 @@ export interface Vowel {
   triphone?: boolean
   /** diphthong written joined to the start or end of the outline */
   joined?: boolean
+  /** written against the following stroke (it follows a dot H or medial W) */
+  next?: boolean
+  /** a dot H is written beside this sign */
+  aspirate?: boolean
+  /** a medial W semicircle stands in place of this sign */
+  semi?: boolean
 }
 
 export type Hook = "R" | "L" | "N" | "F" | "SHUN" | "W" | "Y"

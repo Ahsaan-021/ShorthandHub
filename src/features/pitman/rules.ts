@@ -156,7 +156,7 @@ export function buildStrokes(cons: Consonant[], tail: Vowel[], version: Version,
     // Vowels in the gap: 1st and 2nd place go after the previous stroke, 3rd place before this one.
     const prev = strokes[strokes.length - 1]
     for (const vowel of gap) {
-      if (prev && vowel.place < 3) prev.after.push(vowel)
+      if (prev && vowel.place < 3 && !vowel.next) prev.after.push(vowel)
       else stroke.before.push(vowel)
     }
     gap = []
