@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Outline, Version } from "@/features/pitman/types";
+import { VoiceButton } from "./VoiceButton";
 
 const VERSIONS: { value: Version; label: string }[] = [
   { value: "new-era", label: "New Era" },
@@ -191,6 +192,15 @@ export function PitmanStudio({ title = "English to Pitman shorthand" }: { title?
           }}
           placeholder="Type a word, a sentence or a paragraph"
           className="block min-h-20 w-full resize-y bg-transparent p-3 text-[16px] sm:min-h-24 sm:p-4 sm:text-xl focus-visible:-outline-offset-2"
+        />
+        <VoiceButton
+          text={text}
+          // Speech replaces an untouched example and otherwise follows what is already written.
+          start={EXAMPLES.includes(text) ? "" : text}
+          onText={(spoken) => {
+            setText(spoken);
+            setSelected(0);
+          }}
         />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t px-4 py-2.5">
           <div role="group" aria-label="Pitman version" className="inline-flex overflow-hidden rounded-md border">
