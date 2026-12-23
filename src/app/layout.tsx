@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   applicationName: APP_NAME,
   keywords: ["Pitman shorthand", "English to shorthand converter", "Pitman New Era", "Pitman 2000", "learn shorthand", "shorthand outlines", "Pitman course"],
   authors: [{ name: "Ahsan Yousaf", url: "https://ahsan-yousaf-portfolio.vercel.app/" }],
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   openGraph: { siteName: APP_NAME, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };

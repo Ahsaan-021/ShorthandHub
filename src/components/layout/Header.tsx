@@ -19,7 +19,9 @@ export function Header() {
     <header className="fixed top-0 right-0 left-0 z-50">
       <div className="border-b bg-background">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:px-6">
-          <Link href="/" className="shrink-0 font-display text-xl font-semibold">
+          <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-semibold">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" width={32} height={32} className="size-8" />
             ShorthandHub
           </Link>
 
