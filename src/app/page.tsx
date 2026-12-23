@@ -74,14 +74,11 @@ export default function HomePage() {
           <h2 id="next" className="text-2xl font-semibold">
             Learn it properly
           </h2>
-          <p className="text-muted-foreground">Work through the Pitman lessons, then time yourself in practice.</p>
+          <p className="text-muted-foreground">Work through the Pitman lessons, one rule at a time.</p>
         </div>
         <div className="flex gap-3">
           <Link href="/courses/pitman" className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">
             Open the course
-          </Link>
-          <Link href="/practice" className="rounded-md border border-input px-4 py-2 font-medium hover:bg-muted">
-            Practice
           </Link>
         </div>
       </section>

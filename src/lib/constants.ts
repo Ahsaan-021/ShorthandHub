@@ -9,9 +9,7 @@ export const APP_URL = (
 export const NAV_LINKS = [
   { href: "/dictionary", label: "Converter" },
   { href: "/courses/pitman", label: "Pitman course" },
-  { href: "/practice", label: "Practice" },
   { href: "/blog", label: "Blog" },
-  { href: "/pricing", label: "Pricing" },
 ] as const;
 
 export const DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;

@@ -22,7 +22,6 @@ export default async function sitemap() {
     { url: `${APP_URL}/dictionary`, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${APP_URL}/courses/pitman`, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${APP_URL}/about`, changeFrequency: "monthly" as const, priority: 0.5 },
-    { url: `${APP_URL}/pricing`, changeFrequency: "monthly" as const, priority: 0.4 },
     { url: `${APP_URL}/blog`, changeFrequency: "weekly" as const, priority: 0.5 },
   ];
 

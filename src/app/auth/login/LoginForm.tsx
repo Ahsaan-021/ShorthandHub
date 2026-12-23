@@ -35,7 +35,7 @@ export function LoginForm() {
         return;
       }
 
-      const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+      const callbackUrl = searchParams.get("callbackUrl") || "/admin";
       router.push(callbackUrl);
       router.refresh();
     } catch {
@@ -108,14 +108,6 @@ export function LoginForm() {
           )}
         </Button>
 
-        <div className="text-center text-xs text-muted-foreground space-y-2">
-          <p>
-            Don&apos;t have an account?{" "}
-            <Link href="/auth/register" className="text-primary hover:underline font-medium">
-              Create one
-            </Link>
-          </p>
-        </div>
       </form>
     </motion.div>
   );
