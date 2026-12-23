@@ -9,16 +9,18 @@ interface SEOProps {
   type?: "website" | "article";
   publishedTime?: string;
   tags?: string[];
+  noindex?: boolean;
 }
 
 export function generateMetadata({
   title,
   description,
   path = "",
-  image = "/og-image.svg",
+  image,
   type = "website",
   publishedTime,
   tags,
+  noindex = false,
 }: SEOProps = {}): Metadata {
   const seoTitle = title
     ? `${title} | ${APP_NAME}`
@@ -37,14 +39,8 @@ export function generateMetadata({
       url,
       siteName: APP_NAME,
       type: type === "article" ? "article" : "website",
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: seoTitle,
-        },
-      ],
+      // Without an explicit image Next.js uses src/app/opengraph-image.tsx.
+      ...(image && { images: [{ url: image, width: 1200, height: 630, alt: seoTitle }] }),
       ...(publishedTime && {
         article: { publishedTime, tags },
       }),
@@ -53,10 +49,11 @@ export function generateMetadata({
       card: "summary_large_image",
       title: seoTitle,
       description: seoDescription,
-      images: [image],
-      creator: "@shorthandhub",
+      ...(image && { images: [image] }),
     },
-    robots: {
+    robots: noindex
+      ? { index: false, follow: false }
+      : {
       index: true,
       follow: true,
       googleBot: {

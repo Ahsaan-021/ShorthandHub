@@ -53,7 +53,12 @@ export function VoiceButton({ text, start, onText }: { text: string; start: stri
 
   useEffect(() => () => session.current?.abort(), []);
 
-  if (!supported) return null;
+  if (!supported)
+    return (
+      <p className="border-t px-4 py-2.5 text-xs text-muted-foreground">
+        Voice typing works in Chrome, Edge, Safari and Samsung Internet. In this browser, please type your text.
+      </p>
+    );
 
   function toggle() {
     if (session.current) return session.current.stop();

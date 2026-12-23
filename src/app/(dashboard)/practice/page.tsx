@@ -9,6 +9,7 @@ export const metadata = generateMetadata({
   title: "Practice",
   description: "Practice sessions and history.",
   path: "/dashboard/practice",
+  noindex: true,
 });
 
 export default async function DashboardPracticePage() {

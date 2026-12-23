@@ -1,7 +1,10 @@
 export const APP_NAME = "ShorthandHub";
 export const APP_DESCRIPTION =
   "Type English and see it in Pitman shorthand, with the rule behind every outline.";
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+export const APP_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ??
+  (process.env.NODE_ENV === "production" ? "https://shorthandhub.vercel.app" : "http://localhost:3000")
+).replace(/\/$/, "");
 
 export const NAV_LINKS = [
   { href: "/dictionary", label: "Converter" },

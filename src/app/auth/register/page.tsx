@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { RegisterForm } from "./RegisterForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Create Account - ShorthandHub",
   description: "Create your ShorthandHub account to start learning shorthand",
 };

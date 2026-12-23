@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Sign In - ShorthandHub",
   description: "Sign in to your ShorthandHub account",
 };

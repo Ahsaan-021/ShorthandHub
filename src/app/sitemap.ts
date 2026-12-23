@@ -16,17 +16,14 @@ export default async function sitemap() {
     safeDbQuery(() => db.blog.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }), []),
   ]);
 
+  // Only pages that are public and have real content. lastModified is left out where it is not known.
   const staticPages = [
-    { url: APP_URL, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 1 },
-    { url: `${APP_URL}/about`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/courses/pitman`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/courses/gregg`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/courses/teeline`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/dictionary`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/practice`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/pricing`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
-    { url: `${APP_URL}/contact`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
+    { url: APP_URL, changeFrequency: "weekly" as const, priority: 1 },
+    { url: `${APP_URL}/dictionary`, changeFrequency: "weekly" as const, priority: 0.9 },
+    { url: `${APP_URL}/courses/pitman`, changeFrequency: "weekly" as const, priority: 0.9 },
+    { url: `${APP_URL}/about`, changeFrequency: "monthly" as const, priority: 0.5 },
+    { url: `${APP_URL}/pricing`, changeFrequency: "monthly" as const, priority: 0.4 },
+    { url: `${APP_URL}/blog`, changeFrequency: "weekly" as const, priority: 0.5 },
   ];
 
   const lessonPages = lessons.map((l) => ({

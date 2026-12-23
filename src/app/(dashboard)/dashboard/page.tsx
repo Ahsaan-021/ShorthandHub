@@ -11,6 +11,7 @@ export const metadata = generateMetadata({
   title: "Dashboard",
   description: "Your shorthand learning dashboard.",
   path: "/dashboard",
+  noindex: true,
 });
 
 export default async function DashboardPage() {

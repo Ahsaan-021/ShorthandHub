@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { APP_DESCRIPTION, APP_NAME, APP_URL } from "@/lib/constants";
 import { outlineFor } from "@/features/pitman";
 import { PitmanStudio } from "./(marketing)/dictionary/PitmanStudio";
 
@@ -9,9 +11,35 @@ const POSITIONS = [
   { word: "took", place: "Through the line", vowel: "Third-place vowel, as in took" },
 ];
 
+export const metadata = {
+  title: { absolute: `${APP_NAME}: Free English to Pitman Shorthand Converter and Course` },
+  description:
+    "Type English and get Pitman New Era or Pitman 2000 shorthand outlines with the rule behind each one. Free converter, voice typing, SVG download and a full Pitman course.",
+  alternates: { canonical: "/" },
+};
+
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-16 px-4 py-8 sm:px-6 sm:py-12">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "WebSite", "@id": `${APP_URL}/#website`, url: APP_URL, name: APP_NAME, description: APP_DESCRIPTION, inLanguage: "en" },
+            {
+              "@type": "WebApplication",
+              name: `${APP_NAME} English to Pitman converter`,
+              url: `${APP_URL}/dictionary`,
+              description: APP_DESCRIPTION,
+              applicationCategory: "EducationalApplication",
+              operatingSystem: "Any",
+              browserRequirements: "Requires JavaScript",
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              author: { "@type": "Person", name: "Ahsan Yousaf", url: "https://ahsan-yousaf-portfolio.vercel.app/" },
+            },
+          ],
+        }}
+      />
       <PitmanStudio title="Type English. Read it in Pitman." />
 
       <section aria-labelledby="position" className="space-y-5">
